@@ -10,6 +10,11 @@ const productSchema = new mongoose.Schema({
         type: Number,
         required: true,
         min: 0         
+    }, 
+    clienteID: {
+        type: String,
+        ref: 'Usuario',
+        required: true
     }
 }, {
     timestamps: true 

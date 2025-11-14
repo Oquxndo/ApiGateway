@@ -27,15 +27,30 @@ exports.getProductById = async (req, res) => {
 
 // Crear un nuevo producto
 exports.createProduct = async (req, res) => {
-  try {
-    const newProduct = new Product(req.body);
-    const savedProduct = await newProduct.save();
-    res.status(201).json(savedProduct);
-  } catch (error) {
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({ message: 'Error de validación', error: error.message });
+try {
+    console.log('Datos recibidos para crear producto:', req.body);
+    
+    const { nombre, precio, clienteID } = req.body;
+    
+    if (!nombre || !precio || !clienteID) {
+      return res.status(400).json({ 
+        message: 'Faltan campos requeridos: nombre, precio, clienteID',
+        received: req.body 
+      });
     }
-    res.status(500).json({ message: 'Error al crear el producto', error: error.message });
+
+    const product = new Product({
+      nombre,
+      precio: Number(precio),
+      clienteID
+    });
+
+    await product.save();
+    console.log('Producto creado:', product);
+    res.status(201).json(product);
+  } catch (error) {
+    console.error('Error al crear producto:', error);
+    res.status(400).json({ message: 'Error al crear producto', error: error.message });
   }
 };
 
@@ -72,5 +87,23 @@ exports.deleteProduct = async (req, res) => {
       return res.status(400).json({ message: 'ID inválido' });
     }
     res.status(500).json({ message: 'Error al eliminar el producto', error: error.message });
+  }
+};
+
+// Obtener productos por clienteID
+exports.getProductsByClientId = async (req, res) => {
+  try {
+    const products = await Product.find({ clienteID: req.params.clienteID });
+    
+    if (products.length === 0) {
+      return res.status(404).json({ message: 'No se encontraron productos para este usuario' });
+    }
+    
+    res.json(products);
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'ID de cliente inválido' });
+    }
+    res.status(500).json({ message: 'Error al obtener productos del cliente', error: error.message });
   }
 };
