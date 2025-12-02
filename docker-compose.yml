@@ -1,4 +1,4 @@
-
+version: '3.8'
 
 services:
   # Base de Datos para Products Service
@@ -33,9 +33,26 @@ services:
     ports:
       - "3001:3001"
     depends_on:
-      - mysql # Asegura que MySQL inicie antes que este servicio
+      - mysql 
     env_file:
       - ./users-service/.env # Carga las variables de entorno
+    restart: on-failure
+mysql:
+  image: mysql:8.0
+  container_name: mysql
+  ports:
+    - "3307:3306"
+  environment:
+    MYSQL_ROOT_PASSWORD: rootpassword
+    MYSQL_DATABASE: node_mvc
+  volumes:
+    - mysql_data:/var/lib/mysql
+  healthcheck:  # ← Verificar que MySQL está listo
+    test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+    timeout: 20s
+    retries: 10
+
+
 
   # Microservicio de Productos (products-service)
   products-service:
@@ -54,7 +71,7 @@ services:
   api-gateway:
     build:
       context: ./api-gateway # Ruta al Dockerfile
-      dockerfile: Dockerfile
+      dockerfile: Docker/dockerfile
     container_name: api-gateway
     ports:
       - "3000:3000" # Puerto de acceso principal para el cliente

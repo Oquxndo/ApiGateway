@@ -1,4 +1,27 @@
+# Dependencias
 node_modules
-npm-debug.log
-.git
+
+# Archivos de entorno
 .env
+
+# Control de versiones
+.git
+.gitignore
+
+# Archivos de Docker
+Docker
+dockerfile
+
+# IDEs
+.vscode
+
+# Logs
+*.log
+
+# Frontend
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# Temporales
+*.tmp
